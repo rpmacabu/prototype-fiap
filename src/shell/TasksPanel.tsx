@@ -30,11 +30,59 @@ function useIntro() {
   return !introDone && taskIndex === 0 && !taskStarted
 }
 
-/** Título do card: "Boas-vindas" na introdução; no modo livre, "Modo livre"; depois, "Tarefas do teste". */
+/** Duração de cada metade da troca de etapa no card (sai a anterior, entra a nova): o título usa a mesma, para trocar
+ * junto com o conteúdo. */
+const STEP_S = 0.2
+
+/** Título do card: "Boas-vindas" na introdução; no modo livre, "Modo livre"; depois, "Tarefas do teste". Troca com o
+ * mesmo fade do conteúdo do card, ao mesmo tempo que ele. */
 export function TasksTitle() {
   const intro = useIntro()
   const { freeMode } = useStore()
-  return intro ? 'Boas-vindas' : freeMode ? 'Modo livre' : 'Tarefas do teste'
+  const title = intro ? 'Boas-vindas' : freeMode ? 'Modo livre' : 'Tarefas do teste'
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.span
+        key={title}
+        className="block"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: STEP_S, ease: 'easeOut' }}
+      >
+        {title}
+      </motion.span>
+    </AnimatePresence>
+  )
+}
+
+/**
+ * A altura do card acompanha o conteúdo com uma transição, em vez de pular a cada troca de etapa. Mede o conteúdo
+ * (ResizeObserver) e anima a altura até ela. O p-1 / -m-1 dá folga para o anel de foco dos botões não ser cortado.
+ */
+function AnimatedHeight({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const reduce = useReducedMotion()
+  const [height, setHeight] = useState<number | 'auto'>('auto')
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setHeight(el.offsetHeight))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  return (
+    <motion.div
+      className="-m-1 overflow-hidden"
+      initial={false}
+      animate={{ height }}
+      transition={reduce ? { duration: 0 } : { duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
+    >
+      <div ref={ref} className="p-1">
+        {children}
+      </div>
+    </motion.div>
+  )
 }
 
 /**
@@ -158,80 +206,87 @@ export function TasksList({ onStart, allowDemo }: { onStart?: () => void; allowD
     </Button>
   )
 
+  const stepKey = intro ? 'intro' : freeMode ? 'livre' : task ? task.id : 'fim'
+  const actionsKey = intro || freeMode || !task ? stepKey : `${task.id}-${taskStarted ? (demo ? 'play' : 'end') : 'start'}`
+
   return (
-    // No fim, o card mantém a altura da última tarefa e o "Recomeçar" fica onde estavam os botões (nada pula).
-    <div ref={rootRef} className="flex flex-col gap-4">
-      {/* Troca de tarefa: a nova entra com fade + leve deslize para cima. */}
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={intro ? 'intro' : freeMode ? 'livre' : task ? task.id : 'fim'}
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="flex flex-col gap-4"
-        >
-          {intro ? (
-            <section className="flex flex-col gap-2">
-              <p className="text-sm text-muted-foreground">
-                Este é um app de academia fictício, feito só para este teste. São {TASKS.length} tarefas rápidas, uma de
-                cada vez. Não tem resposta certa: quem está sendo avaliado é o app, não você. Se quiser, dá para só
-                explorar o app antes.
-              </p>
-            </section>
-          ) : freeMode ? (
-            // O título do card já diz "Modo livre".
-            <p className="text-sm text-muted-foreground">
-              Explore o app à vontade, sem tarefa. Quando quiser fazer o teste, vá para as tarefas.
-            </p>
-          ) : task ? (
-            <>
-              <div className="flex flex-col gap-2">
-                <span className="text-sm text-muted-foreground">
-                  Tarefa {taskIndex + 1} de {TASKS.length}
-                </span>
-                {/* Progresso: as encerradas preenchidas, a da vez destacada, as próximas vazias. */}
-                <div className="flex gap-1.5" aria-hidden>
-                  {TASKS.map((t, i) => (
-                    <span
-                      key={t.id}
-                      className={cn(
-                        'h-1 flex-1 rounded-full',
-                        i < taskIndex ? 'bg-foreground/40' : i === taskIndex ? 'bg-foreground' : 'bg-muted',
-                      )}
-                    />
-                  ))}
-                </div>
-              </div>
+    // A altura anima entre as etapas (AnimatedHeight). No fim, o card mantém a altura da última tarefa e o "Recomeçar"
+    // fica onde estavam os botões (nada pula).
+    <AnimatedHeight>
+      <div ref={rootRef} className="flex flex-col">
+        {/* Troca de etapa (introdução, tarefa, modo livre, fim): texto e botões saem e entram juntos, com fade + leve
+            deslize para cima, ao mesmo tempo que o título do card. */}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={stepKey}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: STEP_S, ease: 'easeOut' }}
+            className="flex flex-1 flex-col gap-4"
+          >
+            {intro ? (
               <section className="flex flex-col gap-2">
-                <h3 className="font-heading text-base font-medium">{task.title}</h3>
                 <p className="text-sm text-muted-foreground">
-                  {task.scenario} {task.ask}
+                  Este é um app de academia fictício, feito só para este teste. São {TASKS.length} tarefas rápidas, uma de
+                  cada vez. Não tem resposta certa: quem está sendo avaliado é o app, não você. Se quiser, dá para só
+                  explorar o app antes.
                 </p>
               </section>
-            </>
-          ) : (
-            <Empty className="p-0 py-2">
-              <Thanks size="sm" />
-            </Empty>
-          )}
-        </motion.div>
-      </AnimatePresence>
+            ) : freeMode ? (
+              // O título do card já diz "Modo livre".
+              <p className="text-sm text-muted-foreground">
+                Explore o app à vontade, sem tarefa. Quando quiser fazer o teste, vá para as tarefas.
+              </p>
+            ) : task ? (
+              <>
+                <div className="flex flex-col gap-2">
+                  <span className="text-sm text-muted-foreground">
+                    Tarefa {taskIndex + 1} de {TASKS.length}
+                  </span>
+                  {/* Progresso: as encerradas preenchidas, a da vez destacada, as próximas vazias. */}
+                  <div className="flex gap-1.5" aria-hidden>
+                    {TASKS.map((t, i) => (
+                      <span
+                        key={t.id}
+                        className={cn(
+                          'h-1 flex-1 rounded-full',
+                          i < taskIndex ? 'bg-foreground/40' : i === taskIndex ? 'bg-foreground' : 'bg-muted',
+                        )}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <section className="flex flex-col gap-2">
+                  <h3 className="font-heading text-base font-medium">{task.title}</h3>
+                  <p className="text-sm text-muted-foreground">
+                    {task.scenario} {task.ask}
+                  </p>
+                </section>
+              </>
+            ) : (
+              <Empty className="p-0 py-2">
+                <Thanks size="sm" />
+              </Empty>
+            )}
 
-      {/* Troca dos botões (Começar, Pular / Terminei, Play) com um fade e um deslize curtos. */}
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={intro ? 'intro' : freeMode ? 'livre' : `${task?.id ?? 'fim'}-${taskStarted ? (demo ? 'play' : 'end') : 'start'}`}
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
-          transition={{ duration: 0.15, ease: 'easeOut' }}
-          className="mt-auto flex flex-col"
-        >
-          {actions}
-        </motion.div>
-      </AnimatePresence>
-    </div>
+            {/* Dentro da mesma etapa, só os botões trocam (Começar → Pular / Terminei ou Play), com um fade curto. */}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={actionsKey}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.15, ease: 'easeOut' }}
+                className="mt-auto flex flex-col"
+              >
+                {actions}
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </AnimatedHeight>
   )
 }
 
