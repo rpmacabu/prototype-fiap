@@ -19,8 +19,8 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemMedia,
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { TimeBox } from '../components/class-card'
 import { Header, Screen } from '../components/screen'
-import { dayOf, type GymClass } from '../data'
-import { myClasses, store, useStore } from '../store'
+import { byTime, dayOf, type GymClass } from '../data'
+import { myClasses, myWaitlist, store, useStore } from '../store'
 import { setSearchFilters } from './Search'
 
 /** Aulas já feitas na semana (Início: seg e qua). */
@@ -35,7 +35,7 @@ const TABS = [
   { value: 'anteriores', label: 'Anteriores' },
 ]
 
-/** Data do card na agenda: "Amanhã · seg 14/12". */
+/** Data do card na agenda: "Amanhã · sáb 12/12", "Seg 14/12". */
 const dayTitle = (g: GymClass) => dayOf(g.day).short
 
 /** 05 Minha agenda, 05b Confirmar cancelamento (bottom sheet) e 05c Aula cancelada. */
@@ -43,6 +43,10 @@ export function AgendaScreen() {
   const navigate = useNavigate()
   const state = useStore()
   const mine = myClasses(state)
+  // Próximas: as reservas e as listas de espera, por data.
+  const upcoming = [...mine.map((g) => ({ g, waiting: false })), ...myWaitlist(state).map((g) => ({ g, waiting: true }))].sort((a, b) =>
+    byTime(a.g, b.g),
+  )
   const [toCancel, setToCancel] = useState<GymClass | null>(null)
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState('proximas')
@@ -91,13 +95,31 @@ export function AgendaScreen() {
               <HugeiconsIcon icon={CheckmarkCircle02Icon} strokeWidth={2} />
               <AlertTitle>Aula cancelada</AlertTitle>
               <AlertDescription>
-                Sua vaga na {canceled.name} de {dayOf(canceled.day).label.toLowerCase()} às {canceled.start} voltou para a turma. Não houve custo.
+                Sua vaga na {canceled.name} {dayOf(canceled.day).of} às {canceled.start} voltou para a turma. Não houve custo.
               </AlertDescription>
             </Alert>
           )}
 
-          {mine.length ? (
-            mine.map((g) => (
+          {upcoming.length ? (
+            upcoming.map(({ g, waiting }) =>
+              waiting ? (
+                // Lista de espera: sem Remarcar/Cancelar; tocar abre o detalhe (onde dá para sair da lista).
+                <section key={g.id} className="flex flex-col gap-2">
+                  <h2 className="text-sm font-medium text-muted-foreground">{dayTitle(g)}</h2>
+                  <Item variant="outline" className="cursor-pointer gap-3 p-2 pr-3" render={<button type="button" onClick={() => navigate(`/aula/${g.id}`)} />}>
+                    <ItemMedia className="translate-y-0! self-center!">
+                      <TimeBox start={g.start} minutes={g.minutes} />
+                    </ItemMedia>
+                    <ItemContent className="text-left">
+                      <ItemTitle>{g.name}</ItemTitle>
+                      <ItemDescription>Você é a {(g.waitlist ?? 0) + 1}ª da fila</ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                      <Badge variant="outline">Lista de espera</Badge>
+                    </ItemActions>
+                  </Item>
+                </section>
+              ) : (
               <section key={g.id} className="flex flex-col gap-2">
                 <h2 className="text-sm font-medium text-muted-foreground">{dayTitle(g)}</h2>
                 <Item variant="outline" className="gap-3 p-2 pr-3">
@@ -125,7 +147,8 @@ export function AgendaScreen() {
                   </ItemFooter>
                 </Item>
               </section>
-            ))
+              ),
+            )
           ) : (
             <Empty className="border">
               <EmptyHeader>
@@ -171,13 +194,13 @@ export function AgendaScreen() {
             <>
               <DrawerHeader className="text-left">
                 <DrawerTitle className="text-lg">
-                  Cancelar {toCancel.name} {toCancel.day === 'amanha' ? 'de amanhã' : toCancel.day === 'hoje' ? 'de hoje' : `de ${dayOf(toCancel.day).label.toLowerCase()}`}?
+                  Cancelar {toCancel.name} {dayOf(toCancel.day).of}?
                 </DrawerTitle>
                 <DrawerDescription className="text-pretty">
                   {dayOf(toCancel.day).label.replace(/^(Hoje|Amanhã), /, '')} às {toCancel.start}. A vaga volta para a turma na hora e outra pessoa pode reservar. Se mudar de ideia, só dá para reservar de novo se ainda houver vaga.
                 </DrawerDescription>
               </DrawerHeader>
-              <DrawerFooter className="pt-6 pb-[max(1rem,var(--safe-bottom))]">
+              <DrawerFooter className="gap-3 pt-6 pb-[max(1rem,var(--safe-bottom))]">
                 <Button size="lg" variant="destructive" onClick={confirmCancel}>
                   Cancelar aula
                 </Button>

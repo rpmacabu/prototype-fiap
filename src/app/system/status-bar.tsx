@@ -29,9 +29,9 @@ export function StatusBar({ tone = 'dark' }: { tone?: BarTone }) {
         {/* O espaço da Dynamic Island. */}
         <div className="w-[95px] shrink-0" />
         <div className="flex flex-1 items-center justify-center gap-2">
-          <img alt="" src={`/status/ios27/cell-${tone}.svg`} className="h-[15px] w-[20.333px]" />
-          <img alt="" src={`/status/ios27/wifi-${tone}.svg`} className="h-[14.333px] w-[19.333px]" />
-          <img alt="" src={`/status/ios27/battery-${tone}.svg`} className="h-[13.667px] w-[29.333px]" />
+          <img alt="" src={`${import.meta.env.BASE_URL}status/ios27/cell-${tone}.svg`} className="h-[15px] w-[20.333px]" />
+          <img alt="" src={`${import.meta.env.BASE_URL}status/ios27/wifi-${tone}.svg`} className="h-[14.333px] w-[19.333px]" />
+          <img alt="" src={`${import.meta.env.BASE_URL}status/ios27/battery-${tone}.svg`} className="h-[13.667px] w-[29.333px]" />
         </div>
       </div>
       </>

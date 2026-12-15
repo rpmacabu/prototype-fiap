@@ -3,9 +3,12 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
-export default defineConfig({
+// No build (e no `npm run preview`, que serve o build), o app vai para o GitHub Pages em /prototype-fiap/; no dev,
+// fica na raiz.
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === 'build' || isPreview ? '/prototype-fiap/' : '/',
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
   // Abre na rede local, para testar no celular pelo IP do computador.
   server: { host: true },
-})
+}))

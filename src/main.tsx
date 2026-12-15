@@ -29,7 +29,8 @@ function Root() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    {/* No GitHub Pages o app fica em /prototype-fiap/ (BASE_URL); no dev, na raiz. */}
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
       <TooltipProvider>
         <Root />
       </TooltipProvider>

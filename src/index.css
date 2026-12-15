@@ -140,6 +140,12 @@
   html {
     @apply font-sans;
     }
+  /* Mãozinha nas ações (o mesmo que o `shadcn init --pointer` gera; o Tailwind v4 tirou o cursor pointer dos botões). Dentro do
+     celular simulado não vale: lá quem aparece é o "dedo" (regra mais abaixo). */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+    }
 }
 
 /*
@@ -183,3 +189,10 @@
     pointer-events: auto;
 }
 
+
+/* Troca de tema do painel (Simulator.tsx): fade cruzado curto entre o antes e o depois. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 300ms;
+    animation-timing-function: ease-in-out;
+}
