@@ -75,21 +75,29 @@ export const normalize = (s: string) => s.normalize('NFD').replace(/\p{Diacritic
 export const BEFORE_YOU_GO =
   'Leve toalha e garrafa de água. A academia empresta o tapete. Você pode cancelar sem custo até 2 h antes da aula.'
 
-/** Tarefas do teste de usabilidade (roteiro-teste.md), lidas uma por vez para a pessoa. */
+/**
+ * Tarefas do teste de usabilidade (roteiro-teste.md, v2), lidas uma por vez para a pessoa. Os títulos não usam
+ * palavras da tela (reservar, remarcar, cancelar), para não dar a dica do caminho.
+ */
 export const TASKS = [
   {
     id: 'reservar',
-    title: 'Reservar uma aula',
-    text: 'Você quer fazer yoga amanhã à noite, depois do trabalho. Garanta seu lugar numa aula.',
+    title: 'Yoga amanhã',
+    text: 'Imagine que você treina nesta academia. Amanhã você sai do trabalho às 19h e quer fazer yoga antes de ir para casa, chegando em casa até as 21h. Use o app para garantir seu lugar numa aula. Me avise quando terminar.',
   },
   {
     id: 'trocar',
-    title: 'Trocar de horário',
-    text: 'Você viu outra aula de yoga mais tarde e prefere ela. Tente ficar com esse horário.',
+    title: 'Sair mais cedo',
+    text: 'Mudou o plano: amanhã você vai conseguir sair do trabalho às 18h e quer ir direto para o yoga. Mude sua aula para combinar com esse novo horário, sem correr o risco de ficar sem lugar. Me avise quando terminar.',
+  },
+  {
+    id: 'lotada',
+    title: 'Aula mais calma',
+    text: 'Você quer experimentar a Yoga Restaurativa, uma aula mais calma, amanhã à noite, além da aula que você já tem. Tente conseguir um lugar nela. Me avise quando decidir o que fazer.',
   },
   {
     id: 'desmarcar',
-    title: 'Desmarcar',
-    text: 'Surgiu um compromisso amanhã. Desmarque a aula que você reservou.',
+    title: 'Imprevisto',
+    text: 'Surgiu um imprevisto e você não vai mais poder ir à academia amanhã. Use o app para resolver isso com a sua aula de yoga. Me avise quando terminar.',
   },
 ]
