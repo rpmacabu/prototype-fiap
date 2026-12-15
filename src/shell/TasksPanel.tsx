@@ -356,18 +356,19 @@ function Thanks({
 /**
  * Celular bloqueado fora de uma tarefa (antes do "Começar", entre uma tarefa e outra e no fim): uma tela cheia do
  * próprio app (estado vazio, sobre a Início desfocada) que segura toque e rolagem; no fim, o "Obrigado!".
- * Respeita a área segura de cima (a barra de status continua). `onClick` (versão celular): reabre a folha de tarefas.
+ * Respeita a área segura de cima (a barra de status continua). `bare` (versão celular): só o desfoque, sem texto, porque
+ * a folha de tarefas já está aberta por cima dele.
  */
 export function TaskLock({
   title = 'Leia a tarefa',
   description = 'Depois clique em Começar.',
-  doneDescription,
-  onClick,
+  bare,
+  className,
 }: {
   title?: string
   description?: string
-  doneDescription?: string
-  onClick?: () => void
+  bare?: boolean
+  className?: string
 }) {
   const { taskIndex, taskStarted, run } = useStore()
   const { device } = useDevice()
@@ -381,14 +382,15 @@ export function TaskLock({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          role={onClick ? 'button' : undefined}
-          onClick={onClick}
-          className="absolute inset-x-0 bottom-0 z-[60] flex overflow-hidden bg-background/75 text-foreground backdrop-blur-md"
+          className={cn(
+            'absolute inset-x-0 bottom-0 z-[60] flex overflow-hidden bg-background/75 text-foreground backdrop-blur-md',
+            className,
+          )}
           style={{ top: device ? device.safeTop : 'env(safe-area-inset-top, 0px)' }}
         >
           <Empty className="p-8">
-            {done ? (
-              <Thanks description={doneDescription} />
+            {bare ? null : done ? (
+              <Thanks />
             ) : (
               <EmptyHeader>
                 {/* No começo do teste, os ícones passando (5 voltas, depois para no halter); entre uma tarefa e outra, o halter parado. */}
