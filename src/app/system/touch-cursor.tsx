@@ -49,7 +49,7 @@ export function TouchCursor() {
   }, [])
 
   return (
-    <div ref={dot} aria-hidden className="group pointer-events-none absolute top-0 left-0 z-[100] opacity-0 data-visible:opacity-100">
+    <div ref={dot} aria-hidden data-touch-cursor className="group pointer-events-none absolute top-0 left-0 z-[100] opacity-0 data-visible:opacity-100">
       <div className="-mt-4 -ml-4 size-8 rounded-full border-2 border-white/90 bg-neutral-500/40 shadow-[0_1px_3px_rgb(0_0_0/0.25)] transition-[scale,background-color] duration-100 group-data-pressed:scale-85 group-data-pressed:bg-neutral-600/60" />
     </div>
   )
