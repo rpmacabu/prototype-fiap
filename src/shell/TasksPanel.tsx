@@ -84,7 +84,7 @@ export function TasksList({ onStart, allowDemo }: { onStart?: () => void; allowD
   // Primeira tela do card: a introdução do teste, antes da tarefa 1 (o título do card vira "Boas-vindas").
   const intro = useIntro()
   const actions = intro ? (
-    // Introdução: empilhados, o principal ("Iniciar teste") em cima e o modo livre ("Quero explorar",
+    // Introdução: empilhados, o principal ("Iniciar teste") em cima e o modo livre ("Quero só explorar",
     // com contorno) embaixo.
     <div className="flex flex-col gap-3">
       <Button onClick={() => store.finishIntro()}>Iniciar teste</Button>
@@ -96,7 +96,7 @@ export function TasksList({ onStart, allowDemo }: { onStart?: () => void; allowD
           onStart?.()
         }}
       >
-        Quero explorar
+        Quero só explorar
       </Button>
     </div>
   ) : freeMode ? (
