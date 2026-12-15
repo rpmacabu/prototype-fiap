@@ -19,7 +19,8 @@ Abra o endereço que o Vite mostrar. Para testar no celular, abra o endereço "N
   painel (escuro por padrão); embaixo à direita, o zoom (100 a 150%). À esquerda, o card com as tarefas do teste
   (dá para arrastar pelo puxador ao lado do título).
 - **Celular** (até 640 px): o app na tela inteira, sem moldura nem elementos do sistema (o teclado é o do aparelho).
-  As tarefas abrem no botão flutuante, acima da tab bar.
+  O card das tarefas fica aberto entre uma tarefa e outra; durante a
+  tarefa ele some e volta com um toque de dois dedos na tela (como no espelhamento do Figma).
 
 Para forçar uma versão: `?modo=celular` ou `?modo=desktop` no endereço.
 
