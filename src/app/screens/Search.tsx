@@ -27,6 +27,9 @@ const useFilters = () =>
     () => filters,
   )
 
+/** Dias a mais na linha "Quando", sem aulas (só para a grade parecer de verdade; sem domingo). */
+const MORE_DAYS = ['Qua 16', 'Qui 17', 'Sex 18', 'Sáb 19', 'Seg 21']
+
 /** Tempo dos cards em cinza ao trocar um filtro (estado "carregando" do mini-PRD). */
 const LOADING_MS = 350
 
@@ -39,10 +42,11 @@ export function SearchScreen() {
 
   // Veio da busca da Início: o campo já abre focado (e, no desktop, o teclado simulado sobe quando a tela para).
   // Foca no próximo ciclo: o teclado, ao ver a troca de tela, fecha o que estava aberto, e isso rodava depois do foco
-  // daqui, fechando o teclado deste campo também.
+  // daqui, fechando o teclado deste campo também. `preventScroll`: sem ele o navegador rolava a tela de lado para mostrar
+  // o campo e a tela dava um tranco.
   useEffect(() => {
     if (!(location.state as { focus?: boolean } | null)?.focus) return
-    const t = window.setTimeout(() => input.current?.focus(), 0)
+    const t = window.setTimeout(() => input.current?.focus({ preventScroll: true }), 0)
     return () => window.clearTimeout(t)
   }, [location.state])
 
@@ -93,13 +97,28 @@ export function SearchScreen() {
 
       <div className="flex flex-col gap-3">
         <span className="text-sm font-medium text-muted-foreground">Quando</span>
-        <ToggleGroup variant="outline" size="sm" value={[day]} onValueChange={(v) => v[0] && setSearchFilters({ day: v[0] as DayId })}>
-          {DAYS.map((d) => (
-            <ToggleGroupItem key={d.id} value={d.id}>
-              {d.chip}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+        {/* Os dias rolam na horizontal (arrastando, sem barra), começando em Hoje; o último fica cortado na borda para
+            mostrar que tem mais. Os dias depois de Ter 15 são só para a grade parecer de verdade: tocar não faz nada. */}
+        <div className="-mx-6 overflow-x-auto px-6 [scrollbar-width:none]">
+          <ToggleGroup
+            variant="outline"
+            size="sm"
+            className="w-max"
+            value={[day]}
+            onValueChange={(v) => v[0] && !v[0].startsWith('mais-') && setSearchFilters({ day: v[0] as DayId })}
+          >
+            {DAYS.filter((d) => d.search !== false).map((d) => (
+              <ToggleGroupItem key={d.id} value={d.id}>
+                {d.chip}
+              </ToggleGroupItem>
+            ))}
+            {MORE_DAYS.map((chip) => (
+              <ToggleGroupItem key={chip} value={`mais-${chip}`}>
+                {chip}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
         <span className="text-sm font-medium text-muted-foreground">Período</span>
         <ToggleGroup variant="outline" size="sm" value={period ? [period] : []} onValueChange={(v) => setSearchFilters({ period: (v[0] as Period) ?? null })}>
           {PERIODS.map((p) => (

@@ -32,11 +32,14 @@ export function Screen({ children, className }: { children: ReactNode; className
   )
 }
 
-/** Título da tela, com o voltar quando ela foi aberta a partir de outra. */
+/**
+ * Título da tela, com o voltar quando ela foi aberta a partir de outra. Mesma altura do cabeçalho da Início (data +
+ * saudação, 52px): assim a busca fica no mesmo lugar na Início e na Buscar, e os títulos não pulam ao trocar de aba.
+ */
 export function Header({ title, back }: { title: string; back?: boolean }) {
   const navigate = useNavigate()
   return (
-    <header className="flex min-h-10 items-center gap-2">
+    <header className="flex min-h-13 items-center gap-2">
       {back && (
         <Button variant="ghost" size="icon-lg" className="-ml-2" aria-label="Voltar" onClick={() => navigate(-1)}>
           <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} className="size-6" />

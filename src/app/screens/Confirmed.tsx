@@ -77,7 +77,7 @@ export function ConfirmedScreen() {
         <AlertDescription>Ao chegar, faça o check-in pelo app até 10 min antes do início.</AlertDescription>
       </Alert>
 
-      <div className="mt-auto flex flex-col gap-2">
+      <div className="mt-auto flex flex-col gap-3">
         <Button size="lg" onClick={() => navigate('/agenda', { state: { transition: 'none' } })}>
           Ver minha agenda
         </Button>

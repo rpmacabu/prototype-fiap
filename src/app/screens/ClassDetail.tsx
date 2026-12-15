@@ -95,7 +95,7 @@ export function ClassDetailScreen() {
         </Card>
       )}
 
-      <div className="mt-auto flex flex-col gap-2">
+      <div className="mt-auto flex flex-col gap-3">
         {mine ? (
           <>
             <p className="text-center text-sm text-muted-foreground">Você já reservou esta aula.</p>
@@ -122,7 +122,7 @@ export function ClassDetailScreen() {
           <>
             {rescheduling && (
               <p className="text-center text-sm text-muted-foreground">
-                Remarcando {rescheduling.name} de {dayOf(rescheduling.day).label.toLowerCase()} às {rescheduling.start}
+                Remarcando {rescheduling.name} {dayOf(rescheduling.day).of} às {rescheduling.start}
               </p>
             )}
             <Button size="lg" onClick={reserve}>

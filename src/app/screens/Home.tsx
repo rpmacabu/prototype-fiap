@@ -11,15 +11,15 @@ import { Screen, SectionTitle } from '../components/screen'
 import { CLASSES, dayOf } from '../data'
 import { myClasses, useStore } from '../store'
 
-/** Semana da Michelly: 2 de 3 treinos (seg e qua feitos), hoje é domingo. */
+/** Semana da Michelly: 2 de 3 treinos (seg e qua feitos), hoje é sexta. */
 const WEEK = [
   { day: 'Seg', done: true },
   { day: 'Ter', done: false },
   { day: 'Qua', done: true },
   { day: 'Qui', done: false },
-  { day: 'Sex', done: false },
+  { day: 'Sex', done: false, today: true },
   { day: 'Sáb', done: false },
-  { day: 'Dom', done: false, today: true },
+  { day: 'Dom', done: false },
 ]
 
 /**
@@ -36,7 +36,7 @@ export function HomeScreen() {
     <Screen>
       <header className="flex items-center justify-between gap-2">
         <div>
-          <p className="text-sm text-muted-foreground">Domingo, 13 de dezembro</p>
+          <p className="text-sm text-muted-foreground">Sexta-feira, 11 de dezembro</p>
           <h1 className="font-heading text-2xl font-semibold tracking-tight">Olá, Michelly</h1>
         </div>
         <Button variant="ghost" size="icon-lg" aria-label="Notificações">
@@ -44,8 +44,9 @@ export function HomeScreen() {
         </Button>
       </header>
 
-      {/* A busca da Início leva para a tela Buscar. */}
-      <InputGroup size="lg" onClick={() => navigate('/buscar', { state: { focus: true } })} className="cursor-pointer">
+      {/* A busca da Início leva para a aba Buscar, sem animar (como trocar de aba): o campo fica no mesmo lugar e só ganha
+          o foco. */}
+      <InputGroup size="lg" onClick={() => navigate('/buscar', { state: { focus: true, transition: 'none' } })} className="cursor-pointer">
         <InputGroupAddon>
           <HugeiconsIcon icon={Search01Icon} strokeWidth={2} />
         </InputGroupAddon>
