@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { cn } from '@/lib/utils'
 import type { DeviceModel } from '@/core/device'
 
 /**
@@ -72,20 +73,28 @@ export function DeviceFrame({
 }) {
   const frame = frameSpec(device)
   const box = useRef<HTMLDivElement>(null)
-  const [fit, setFit] = useState(1)
-
-  useEffect(() => {
+  // Tamanho do canvas, medido antes de pintar e a cada mudança. O quanto o aparelho cabe sai dele e da moldura atual,
+  // na própria renderização: na troca de aparelho, a escala já vem certa no primeiro quadro (antes ela começava em 1
+  // e só se ajustava depois, e o aparelho piscava grande).
+  const [space, setSpace] = useState<{ w: number; h: number } | null>(null)
+  useLayoutEffect(() => {
     const el = box.current
     if (!el) return
-    const ro = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect
-      const room = Math.min(height / frame.outerH, width / frame.outerW)
-      setFit(Math.min(1, room))
-      onRoom?.(room)
-    })
+    const measure = (w: number, h: number) => setSpace((s) => (s && s.w === w && s.h === h ? s : { w, h }))
+    const cs = getComputedStyle(el)
+    measure(
+      el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+      el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom),
+    )
+    const ro = new ResizeObserver(([entry]) => measure(entry.contentRect.width, entry.contentRect.height))
     ro.observe(el)
     return () => ro.disconnect()
-  }, [frame.outerH, frame.outerW, onRoom])
+  }, [])
+  const room = space ? Math.min(space.h / frame.outerH, space.w / frame.outerW) : 1
+  const fit = Math.min(1, room)
+  useEffect(() => {
+    if (space) onRoom?.(room)
+  }, [space, room, onRoom])
 
   const scale = fit * zoom
 
@@ -121,14 +130,19 @@ export function DeviceFrame({
             {children}
           </div>
 
-          <img
-            alt=""
-            src={frame.image}
-            width={frame.outerW}
-            height={frame.outerH}
-            className="pointer-events-none absolute inset-0 z-[70] select-none"
-            draggable={false}
-          />
+          {/* As molduras de todos os aparelhos ficam montadas, só a do atual aparece: assim as imagens já estão
+              carregadas e decodificadas, e a troca não mostra a tela sem moldura por um instante. */}
+          {Object.entries(FRAMES).map(([id, f]) => (
+            <img
+              key={id}
+              alt=""
+              src={f.image}
+              width={f.outerW}
+              height={f.outerH}
+              className={cn('pointer-events-none absolute top-0 left-0 z-[70] select-none', f !== frame && 'opacity-0')}
+              draggable={false}
+            />
+          ))}
         </div>
       </div>
     </div>

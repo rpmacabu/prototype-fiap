@@ -16,7 +16,7 @@ export function Screen({ children, className }: { children: ReactNode; className
     <div className="absolute inset-0 flex flex-col overflow-hidden bg-background">
       <StatusBar />
       <div
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain transition-[padding] duration-200"
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain transition-[padding-bottom] duration-200"
         style={{
           paddingTop: 'var(--safe-top)',
           // A tab bar fica por cima da tela (AppViewport): a área rolável reserva a altura dela, ou a área segura nas telas
