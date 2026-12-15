@@ -240,7 +240,8 @@ export function TasksList({ onStart, allowDemo }: { onStart?: () => void; allowD
 export function RestartButton({ className }: { className?: string }) {
   const { taskIndex, taskStarted, freeMode } = useStore()
   const goHome = useGoHome()
-  if ((taskIndex === 0 && !taskStarted && !freeMode) || !TASKS[taskIndex]) return null
+  // No modo livre não aparece: o card já tem "Ir para as tarefas".
+  if (freeMode || (taskIndex === 0 && !taskStarted) || !TASKS[taskIndex]) return null
   return (
     <Button
       variant="ghost"
