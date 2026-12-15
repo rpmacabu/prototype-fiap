@@ -30,9 +30,11 @@ function useIntro() {
   return !introDone && taskIndex === 0 && !taskStarted
 }
 
-/** Título do card: "Boas-vindas" na introdução; depois, "Tarefas do teste". */
+/** Título do card: "Boas-vindas" na introdução; no modo livre, "Modo livre"; depois, "Tarefas do teste". */
 export function TasksTitle() {
-  return useIntro() ? 'Boas-vindas' : 'Tarefas do teste'
+  const intro = useIntro()
+  const { freeMode } = useStore()
+  return intro ? 'Boas-vindas' : freeMode ? 'Modo livre' : 'Tarefas do teste'
 }
 
 /**
@@ -178,12 +180,10 @@ export function TasksList({ onStart, allowDemo }: { onStart?: () => void; allowD
               </p>
             </section>
           ) : freeMode ? (
-            <section className="flex flex-col gap-2">
-              <h3 className="font-heading text-base font-medium">Modo livre</h3>
-              <p className="text-sm text-muted-foreground">
-                Explore o app à vontade, sem tarefa. Quando quiser fazer o teste, vá para as tarefas.
-              </p>
-            </section>
+            // O título do card já diz "Modo livre".
+            <p className="text-sm text-muted-foreground">
+              Explore o app à vontade, sem tarefa. Quando quiser fazer o teste, vá para as tarefas.
+            </p>
           ) : task ? (
             <>
               <div className="flex flex-col gap-2">
