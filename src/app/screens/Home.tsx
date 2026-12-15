@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Calendar03Icon, Clock01Icon, Notification03Icon, Search01Icon } from '@hugeicons/core-free-icons'
+import { Calendar03Icon, Clock01Icon, Notification03Icon, Search01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -21,6 +21,10 @@ const WEEK = [
   { day: 'Sáb', done: false },
   { day: 'Dom', done: false },
 ]
+/** Meta da semana (treinos) e quantos já foram feitos. */
+const GOAL = 3
+const DONE = WEEK.filter((d) => d.done).length
+const TODAY = WEEK.findIndex((d) => d.today)
 
 /**
  * 01 Início: saudação, busca, resumo da semana, próximas aulas (vazia, uma ou carrossel com várias; "Ver agenda" ao lado
@@ -53,26 +57,55 @@ export function HomeScreen() {
         <InputGroupInput readOnly placeholder="Qual aula você quer fazer?" className="cursor-pointer" tabIndex={-1} />
       </InputGroup>
 
+      {/* Meta em cima (barra de segmentos e quanto falta), dias embaixo: feito = check no círculo cheio, hoje = rótulo
+          "Hoje" com contorno forte, dias que ainda vão chegar = contorno tracejado. Nada aqui é tocável. */}
       <Card size="sm">
         <CardHeader>
           <CardTitle>Sua semana</CardTitle>
-          <CardAction className="text-sm text-muted-foreground">2 de 3 treinos</CardAction>
+          <CardAction className="text-sm text-muted-foreground">
+            {DONE >= GOAL ? 'Meta da semana feita' : `Falta${GOAL - DONE > 1 ? 'm' : ''} ${GOAL - DONE} ${GOAL - DONE > 1 ? 'treinos' : 'treino'}`}
+          </CardAction>
         </CardHeader>
-        <CardContent>
-          <ol className="flex justify-between">
-            {WEEK.map((d) => (
-              <li key={d.day} className="flex flex-col items-center gap-1 text-xs text-muted-foreground">
-                {d.day}
-                <span
-                  aria-label={d.done ? 'Treino feito' : d.today ? 'Hoje' : 'Sem treino'}
-                  className={cn(
-                    'size-7 rounded-full border',
-                    d.done && 'border-primary bg-primary',
-                    d.today && 'border-2 border-foreground',
-                  )}
-                />
-              </li>
+        <CardContent className="flex flex-col gap-4">
+          <div
+            role="progressbar"
+            aria-label="Treinos da semana"
+            aria-valuemin={0}
+            aria-valuemax={GOAL}
+            aria-valuenow={DONE}
+            aria-valuetext={`${DONE} de ${GOAL} treinos`}
+            className="flex gap-1.5"
+          >
+            {Array.from({ length: GOAL }, (_, i) => (
+              <span key={i} className={cn('h-1.5 flex-1 rounded-full', i < DONE ? 'bg-primary' : 'bg-muted')} />
             ))}
+          </div>
+          <ol className="flex justify-between">
+            {WEEK.map((d, i) => {
+              const future = i > TODAY
+              return (
+                <li
+                  key={d.day}
+                  className={cn(
+                    'flex flex-col items-center gap-1 text-xs text-muted-foreground',
+                    d.today && 'font-medium text-foreground',
+                  )}
+                >
+                  {d.today ? 'Hoje' : d.day}
+                  <span
+                    aria-label={d.done ? 'Treino feito' : d.today ? 'Hoje, sem treino ainda' : future ? 'Ainda não chegou' : 'Sem treino'}
+                    className={cn(
+                      'flex size-7 items-center justify-center rounded-full border',
+                      d.done && 'border-primary bg-primary text-primary-foreground',
+                      d.today && !d.done && 'border-2 border-foreground',
+                      future && 'border-dashed border-muted-foreground/40',
+                    )}
+                  >
+                    {d.done && <HugeiconsIcon icon={Tick02Icon} strokeWidth={2.5} className="size-4" />}
+                  </span>
+                </li>
+              )
+            })}
           </ol>
         </CardContent>
       </Card>

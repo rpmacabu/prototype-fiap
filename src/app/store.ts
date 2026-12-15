@@ -18,11 +18,15 @@ type State = {
   taskStarted: boolean
   /** Como cada tarefa acabou ("Terminei" = feita, "Pular" = pulada), para quem modera. */
   taskStatus: Partial<Record<TaskId, TaskStatus>>
+  /** A introdução do teste (primeira tela do card) já foi lida: "Começar o teste" ou "Modo livre". */
+  introDone: boolean
+  /** Modo livre: a pessoa explora o app à vontade, sem tarefa (escolhido na introdução). Sai pelo "Ir para as tarefas". */
+  freeMode: boolean
   /** Muda a cada "Recomeçar", para o app voltar ao início. */
   run: number
 }
 
-const initial = (run = 0): State => ({ reservations: [], waitlist: [], rescheduling: null, taskIndex: 0, taskStarted: false, taskStatus: {}, run })
+const initial = (run = 0): State => ({ reservations: [], waitlist: [], rescheduling: null, taskIndex: 0, taskStarted: false, taskStatus: {}, introDone: false, freeMode: false, run })
 
 let state = initial()
 const listeners = new Set<() => void>()
@@ -83,6 +87,20 @@ export const store = {
     const done = TASKS[state.taskIndex]
     if (!done || !state.taskStarted) return
     set({ taskIndex: state.taskIndex + 1, taskStarted: false, taskStatus: { ...state.taskStatus, [done.id]: status } })
+  },
+  /** Sai da introdução para a tarefa 1 (ainda sem começar). */
+  finishIntro() {
+    set({ introDone: true })
+  },
+  /** Da introdução para o modo livre, com o app no estado inicial. */
+  enterFreeMode() {
+    if (state.taskIndex !== 0 || state.taskStarted) return
+    set({ reservations: [], waitlist: [], rescheduling: null, introDone: true, freeMode: true })
+  },
+  /** Do modo livre para as tarefas: o app volta ao estado inicial e o teste começa da tarefa 1, sem repetir a introdução. */
+  exitFreeMode() {
+    state = { ...initial(state.run + 1), introDone: true }
+    listeners.forEach((l) => l())
   },
   /** Recomeça o teste (próximo participante): reservas, lista de espera e tarefas zeradas. */
   reset() {

@@ -4,7 +4,7 @@ import { useStore } from '@/app/store'
 import { DeviceProvider } from '@/core/device'
 import { AppViewport } from '@/app/AppViewport'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
-import { RestartButton, TaskLock, TasksList } from './TasksPanel'
+import { RestartButton, TaskLock, TasksList, TasksTitle } from './TasksPanel'
 import { setFavicon } from './favicon'
 
 /** Quanto tempo a dica "toque com dois dedos" fica na tela depois do Começar. */
@@ -29,16 +29,18 @@ export function MobileShell() {
     }
     setFavicon(dark)
   }, [])
-  const { taskStarted, taskIndex, run } = useStore()
+  const { taskStarted, taskIndex, freeMode, run } = useStore()
+  // Durante uma tarefa ou no modo livre, a folha some e o app fica inteiro; fora disso, ela fica aberta.
+  const inApp = taskStarted || freeMode
   const reduce = useReducedMotion()
   // `expanded`: a folha foi aberta com dois dedos durante a tarefa. Fora dela, a folha fica aberta de qualquer jeito.
   const [expanded, setExpanded] = useState(false)
-  const open = !taskStarted || expanded
+  const open = !inApp || expanded
 
   // Toque com dois dedos em qualquer lugar da tela, durante a tarefa: abre a folha. Na captura, antes do app, e sem
   // deixar o toque chegar nele (nem virar zoom de pinça).
   useEffect(() => {
-    if (!taskStarted || expanded) return
+    if (!inApp || expanded) return
     const onTouch = (e: TouchEvent) => {
       if (e.touches.length < 2) return
       e.preventDefault()
@@ -47,18 +49,18 @@ export function MobileShell() {
     }
     document.addEventListener('touchstart', onTouch, { capture: true, passive: false })
     return () => document.removeEventListener('touchstart', onTouch, { capture: true })
-  }, [taskStarted, expanded])
+  }, [inApp, expanded])
 
   // A dica aparece a cada Começar e some sozinha (ou quando a pessoa usa o gesto).
   // `hintSeen`: a tarefa (desta rodada) cuja dica já saiu da tela.
-  const hintKey = `${run}-${taskIndex}`
+  const hintKey = `${run}-${freeMode ? 'livre' : taskIndex}`
   const [hintSeen, setHintSeen] = useState<string | null>(null)
   useEffect(() => {
-    if (!taskStarted) return
+    if (!inApp) return
     const t = window.setTimeout(() => setHintSeen(hintKey), HINT_MS)
     return () => window.clearTimeout(t)
-  }, [taskStarted, hintKey])
-  const showHint = taskStarted && !expanded && hintSeen !== hintKey
+  }, [inApp, hintKey])
+  const showHint = inApp && !expanded && hintSeen !== hintKey
 
   return (
     <DeviceProvider device={null}>
@@ -79,7 +81,7 @@ export function MobileShell() {
               style={{ top: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}
             >
               <span className="rounded-full bg-foreground/85 px-3.5 py-2 text-xs font-medium text-background shadow-lg backdrop-blur">
-                Para ver a tarefa, toque com dois dedos na tela
+                {freeMode ? 'Para ir às tarefas, toque com dois dedos na tela' : 'Para ver a tarefa, toque com dois dedos na tela'}
               </span>
             </motion.div>
           )}
@@ -88,12 +90,12 @@ export function MobileShell() {
           open={open}
           // Fora de uma tarefa a folha não fecha (nem arrastando para baixo); durante, fecha e o app volta inteiro.
           onOpenChange={(next) => {
-            if (taskStarted) setExpanded(next)
+            if (inApp) setExpanded(next)
           }}
         >
           <DrawerContent>
             <DrawerHeader className="flex-row items-center justify-between text-left">
-              <DrawerTitle className="text-lg">Tarefas do teste</DrawerTitle>
+              <DrawerTitle className="text-lg"><TasksTitle /></DrawerTitle>
               <RestartButton className="-mr-2" />
             </DrawerHeader>
             <div className="overflow-y-auto px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">

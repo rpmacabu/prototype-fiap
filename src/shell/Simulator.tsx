@@ -16,7 +16,7 @@ import { useDemo, useDemoShortcut } from './autoplay/demo'
 import { DeviceFrame } from './DeviceFrame'
 import { OsIcon } from './OsIcon'
 import { useKeepAppFocus } from './keep-app-focus'
-import { RestartButton, TaskLock, TasksList } from './TasksPanel'
+import { RestartButton, TaskLock, TasksList, TasksTitle } from './TasksPanel'
 
 const read = (key: string) => {
   try {
@@ -190,7 +190,7 @@ export function Simulator() {
               >
                 <HugeiconsIcon icon={DragDropVerticalIcon} strokeWidth={2} className="size-5" />
               </button>
-              <CardTitle>Tarefas do teste</CardTitle>
+              <CardTitle><TasksTitle /></CardTitle>
             </div>
             <RestartButton className="-my-1 -mr-2.5" />
           </CardHeader>

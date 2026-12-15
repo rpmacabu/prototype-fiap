@@ -24,6 +24,17 @@ function useGoHome() {
   }
 }
 
+/** A introdução do teste está na tela: primeira vista do card, antes da tarefa 1 e do modo livre. */
+function useIntro() {
+  const { introDone, taskIndex, taskStarted } = useStore()
+  return !introDone && taskIndex === 0 && !taskStarted
+}
+
+/** Título do card: "Boas-vindas" na introdução; depois, "Tarefas do teste". */
+export function TasksTitle() {
+  return useIntro() ? 'Boas-vindas' : 'Tarefas do teste'
+}
+
 /**
  * As tarefas do teste de usabilidade como um passo a passo: uma por vez, na ordem, sem mostrar as próximas (como no
  * Maze e no Lookback), para não dar pistas nem sobrecarregar. Antes de começar: o texto completo (cenário + pedido) e
@@ -32,7 +43,7 @@ function useGoHome() {
  * parabéns nem acerto: o critério de sucesso fica com quem modera, e o status de cada uma fica guardado no store.
  */
 export function TasksList({ onStart, allowDemo }: { onStart?: () => void; allowDemo?: boolean }) {
-  const { taskIndex, taskStarted } = useStore()
+  const { taskIndex, taskStarted, freeMode } = useStore()
   const demo = useDemo() && !!allowDemo
   const playing = usePlaying()
   const [playError, setPlayError] = useState<{ id: string; run: number; msg: string } | null>(null)
@@ -70,7 +81,35 @@ export function TasksList({ onStart, allowDemo }: { onStart?: () => void; allowD
     }
   }
 
-  const actions = !task ? (
+  // Primeira tela do card: a introdução do teste, antes da tarefa 1 (o título do card vira "Boas-vindas").
+  const intro = useIntro()
+  const actions = intro ? (
+    // Introdução: empilhados, o principal ("Iniciar teste") em cima e o modo livre ("Quero explorar",
+    // com contorno) embaixo.
+    <div className="flex flex-col gap-3">
+      <Button onClick={() => store.finishIntro()}>Iniciar teste</Button>
+      <Button
+        variant="outline"
+        onClick={() => {
+          store.enterFreeMode()
+          goHome()
+          onStart?.()
+        }}
+      >
+        Quero explorar
+      </Button>
+    </div>
+  ) : freeMode ? (
+    // Modo livre: um botão só, que leva para a tarefa 1 (app zerado, ainda sem começar).
+    <Button
+      onClick={() => {
+        store.exitFreeMode()
+        goHome()
+      }}
+    >
+      Ir para as tarefas
+    </Button>
+  ) : !task ? (
     // Fim: o "Recomeçar" vira o botão principal, com a largura toda, no lugar dos botões da tarefa.
     <Button
       className="w-full"
@@ -123,14 +162,29 @@ export function TasksList({ onStart, allowDemo }: { onStart?: () => void; allowD
       {/* Troca de tarefa: a nova entra com fade + leve deslize para cima. */}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
-          key={task ? task.id : 'fim'}
+          key={intro ? 'intro' : freeMode ? 'livre' : task ? task.id : 'fim'}
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
           className="flex flex-col gap-4"
         >
-          {task ? (
+          {intro ? (
+            <section className="flex flex-col gap-2">
+              <p className="text-sm text-muted-foreground">
+                Este é um app de academia fictício, feito só para este teste. São {TASKS.length} tarefas rápidas, uma de
+                cada vez. Não tem resposta certa: quem está sendo avaliado é o app, não você. Se quiser, dá para só
+                explorar o app antes.
+              </p>
+            </section>
+          ) : freeMode ? (
+            <section className="flex flex-col gap-2">
+              <h3 className="font-heading text-base font-medium">Modo livre</h3>
+              <p className="text-sm text-muted-foreground">
+                Explore o app à vontade, sem tarefa. Quando quiser fazer o teste, vá para as tarefas.
+              </p>
+            </section>
+          ) : task ? (
             <>
               <div className="flex flex-col gap-2">
                 <span className="text-sm text-muted-foreground">
@@ -167,7 +221,7 @@ export function TasksList({ onStart, allowDemo }: { onStart?: () => void; allowD
       {/* Troca dos botões (Começar, Pular / Terminei, Play) com um fade e um deslize curtos. */}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
-          key={`${task?.id ?? 'fim'}-${taskStarted ? (demo ? 'play' : 'end') : 'start'}`}
+          key={intro ? 'intro' : freeMode ? 'livre' : `${task?.id ?? 'fim'}-${taskStarted ? (demo ? 'play' : 'end') : 'start'}`}
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
@@ -181,12 +235,12 @@ export function TasksList({ onStart, allowDemo }: { onStart?: () => void; allowD
   )
 }
 
-/** "Recomeçar" (para o próximo participante): pequeno, no canto do card, só depois que o teste começou; no fim, vira o
- * botão principal no pé do card. */
+/** "Recomeçar" (para o próximo participante): pequeno, no canto do card, só depois que o teste começou (ou no modo
+ * livre); no fim, vira o botão principal no pé do card. */
 export function RestartButton({ className }: { className?: string }) {
-  const { taskIndex, taskStarted } = useStore()
+  const { taskIndex, taskStarted, freeMode } = useStore()
   const goHome = useGoHome()
-  if ((taskIndex === 0 && !taskStarted) || !TASKS[taskIndex]) return null
+  if ((taskIndex === 0 && !taskStarted && !freeMode) || !TASKS[taskIndex]) return null
   return (
     <Button
       variant="ghost"
@@ -370,12 +424,12 @@ export function TaskLock({
   bare?: boolean
   className?: string
 }) {
-  const { taskIndex, taskStarted, run } = useStore()
+  const { taskIndex, taskStarted, freeMode, introDone, run } = useStore()
   const { device } = useDevice()
   const done = !TASKS[taskIndex]
   return (
     <AnimatePresence>
-      {!taskStarted && (
+      {!taskStarted && !freeMode && (
         <motion.div
           key={`lock-${run}`}
           initial={{ opacity: 0 }}
@@ -397,8 +451,8 @@ export function TaskLock({
                 <EmptyMedia variant="icon" className="size-14 rounded-2xl">
                   {taskIndex === 0 ? <IconCycle rounds={5} restOn="weight" className="size-7" /> : <TestIcon name="weight" className="size-7" />}
                 </EmptyMedia>
-                <EmptyTitle>{title}</EmptyTitle>
-                <EmptyDescription>{description}</EmptyDescription>
+                <EmptyTitle>{introDone ? title : 'Boas-vindas'}</EmptyTitle>
+                <EmptyDescription>{introDone ? description : 'Leia a introdução no card ao lado.'}</EmptyDescription>
               </EmptyHeader>
             )}
           </Empty>

@@ -21,6 +21,8 @@ Abra o endereço que o Vite mostrar. Para testar no celular, abra o endereço "N
 - **Celular** (até 640 px): o app na tela inteira, sem moldura nem elementos do sistema (o teclado é o do aparelho).
   O card das tarefas fica aberto entre uma tarefa e outra; durante a
   tarefa ele some e volta com um toque de dois dedos na tela (como no espelhamento do Figma).
+- **Introdução**: a primeira tela do card apresenta o teste, com "Começar o teste" (vai para a tarefa 1) e "Modo livre"
+  (libera o app para explorar sem tarefa; "Ir para as tarefas" leva para a tarefa 1 com o app zerado).
 
 Para forçar uma versão: `?modo=celular` ou `?modo=desktop` no endereço.
 
