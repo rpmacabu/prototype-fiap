@@ -130,7 +130,9 @@ export function Simulator() {
 
       <div className="relative size-full">
         <DeviceProvider device={device}>
-          <DeviceFrame key={device.id} device={device} zoom={zoom} dark={panelDark} onRoom={setRoom}>
+          {/* Sem `key` por aparelho: na troca, o app continua onde estava (tela, rolagem, bloqueio da tarefa), sem
+              remontar. Remontar fazia o véu desfocado do bloqueio sumir e voltar com fade, e a tela piscava. */}
+          <DeviceFrame device={device} zoom={zoom} dark={panelDark} onRoom={setRoom}>
             <AppViewport />
             {/* Fora de uma tarefa, a tela fica bloqueada (ver TaskLock). */}
             <TaskLock />
