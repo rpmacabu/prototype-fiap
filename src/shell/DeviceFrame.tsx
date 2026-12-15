@@ -33,7 +33,7 @@ const FRAMES: Record<string, FrameSpec> = {
     screenY: 23,
     radius: 62,
     bodyRadius: 76,
-    image: '/devices/iphone-18-pro-black.webp',
+    image: `${import.meta.env.BASE_URL}devices/iphone-18-pro-black.webp`,
     shadowInset: '8.5px 9px',
   },
   // O corpo encosta nas bordas da imagem; os botões saem uns 4 pontos à direita.
@@ -44,7 +44,7 @@ const FRAMES: Record<string, FrameSpec> = {
     screenY: 14,
     radius: 42,
     bodyRadius: 56,
-    image: '/devices/galaxy-s25-onyx.webp',
+    image: `${import.meta.env.BASE_URL}devices/galaxy-s25-onyx.webp`,
     shadowInset: '1px 5px 1px 1px',
   },
 }

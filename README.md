@@ -16,12 +16,22 @@ Abra o endereço que o Vite mostrar. Para testar no celular, abra o endereço "N
 
 - **Desktop** (tela com mais de 640 px): o celular na moldura, com barra de status, indicador de gestos e teclado
   simulado. Em cima à direita, troca o aparelho (abas com o logo: iPhone 18 Pro ou Galaxy S25 Onyx Black) e o tema do
-  painel (escuro por padrão); embaixo à direita, o zoom (100 a 150%). À esquerda, o
-  card com as tarefas do teste e o "Recomeçar teste".
+  painel (escuro por padrão); embaixo à direita, o zoom (100 a 150%). À esquerda, o card com as tarefas do teste
+  (dá para arrastar pelo puxador ao lado do título).
 - **Celular** (até 640 px): o app na tela inteira, sem moldura nem elementos do sistema (o teclado é o do aparelho).
   As tarefas abrem no botão flutuante, acima da tab bar.
 
 Para forçar uma versão: `?modo=celular` ou `?modo=desktop` no endereço.
+
+## Tarefas do teste
+
+São 4, uma por vez e na ordem (`TASKS` em `src/app/data.ts`): a pessoa lê, toca em **Começar** (o app vai para o
+ponto de partida da tarefa) e, no fim, em **Terminei** ou **Pular** (os dois pedem confirmação). Fora de uma tarefa, a
+tela do celular fica bloqueada. **Recomeçar** (no canto do card, e no fim do teste) zera tudo para o próximo
+participante.
+
+**Auto mode** (para apresentar): **Shift+D** liga e desliga (ou `?demo=1` no endereço). Depois do Começar, o **Play**
+faz a tarefa sozinho, com o dedo simulado (`src/shell/autoplay/`), e o Pular não pede confirmação. Só no desktop.
 
 ## Onde mexer
 
@@ -30,3 +40,18 @@ Para forçar uma versão: `?modo=celular` ou `?modo=desktop` no endereço.
 - Moldura, aparelhos e teclado (copiados do demo-hub/app-vendas): `src/shell/DeviceFrame.tsx`, `src/core/device.tsx`,
   `src/app/system/`.
 - Trocar o preset: `npx shadcn@latest apply --preset <código>`.
+
+## Publicar no GitHub Pages
+
+O workflow `.github/workflows/deploy.yml` faz o build e publica em **https://rpmacabu.github.io/prototype-fiap/** (o
+`base` do Vite e o `basename` do router já estão em `/prototype-fiap/`).
+
+1. **Repositório público ou GitHub Pro**: o Pages em repositório privado só existe nos planos pagos. No plano Free,
+   deixe o repositório público (Settings > General > Danger Zone > Change visibility). O site publicado fica público na
+   internet de qualquer jeito.
+2. Settings > Pages > Build and deployment > **Source: GitHub Actions**.
+3. Faça o merge na `main` (o workflow roda a cada push nela) ou rode à mão em Actions > **Deploy** > Run workflow.
+4. Abra **https://rpmacabu.github.io/prototype-fiap/**. Para apresentar com o Auto mode:
+   **https://rpmacabu.github.io/prototype-fiap/?demo=1**.
+
+Para conferir antes, do jeito que vai ficar no Pages: `npm run build` e `npm run preview` (serve em `/prototype-fiap/`).
