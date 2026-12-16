@@ -1,27 +1,18 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Calendar03Icon, CheckmarkCircle02Icon } from '@hugeicons/core-free-icons'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from '@/components/ui/drawer'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { CancelDrawer, useReschedule } from '../components/booking-actions'
 import { TimeBox } from '../components/class-card'
 import { Header, Screen } from '../components/screen'
-import { byTime, dayOf, type GymClass } from '../data'
+import { byTime, dayOf, findClass, type GymClass } from '../data'
 import { myClasses, myWaitlist, store, useStore } from '../store'
-import { setSearchFilters } from './Search'
 
 /** Aulas já feitas na semana (Início: seg e qua). */
 const PAST = [
@@ -41,6 +32,7 @@ const dayTitle = (g: GymClass) => dayOf(g.day).short
 /** 05 Minha agenda, 05b Confirmar cancelamento (bottom sheet) e 05c Aula cancelada. */
 export function AgendaScreen() {
   const navigate = useNavigate()
+  const location = useLocation()
   const state = useStore()
   const mine = myClasses(state)
   // Próximas: as reservas e as listas de espera, por data.
@@ -50,13 +42,11 @@ export function AgendaScreen() {
   const [toCancel, setToCancel] = useState<GymClass | null>(null)
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState('proximas')
-  const [canceled, setCanceled] = useState<GymClass | null>(null)
-
-  const reschedule = (g: GymClass) => {
-    store.startReschedule(g.id)
-    setSearchFilters({ query: g.name.split(' ')[0], day: g.day, period: null })
-    navigate('/buscar', { state: { transition: 'none' } })
-  }
+  // Cancelada no detalhe da aula: chega aqui com o aviso "Aula cancelada" já aberto.
+  const [canceled, setCanceled] = useState<GymClass | null>(
+    () => findClass((location.state as { canceled?: string } | null)?.canceled) ?? null,
+  )
+  const reschedule = useReschedule()
 
   const askCancel = (g: GymClass) => {
     setToCancel(g)
@@ -188,28 +178,7 @@ export function AgendaScreen() {
         </TabsContent>
       </Tabs>
 
-      <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent>
-          {toCancel && (
-            <>
-              <DrawerHeader className="text-left">
-                <DrawerTitle className="text-lg">
-                  Cancelar {toCancel.name} {dayOf(toCancel.day).of}?
-                </DrawerTitle>
-                <DrawerDescription className="text-pretty">
-                  {dayOf(toCancel.day).label.replace(/^(Hoje|Amanhã), /, '')} às {toCancel.start}. A vaga volta para a turma na hora e outra pessoa pode reservar. Se mudar de ideia, só dá para reservar de novo se ainda houver vaga.
-                </DrawerDescription>
-              </DrawerHeader>
-              <DrawerFooter className="gap-3 pt-6 pb-[max(1rem,var(--safe-bottom))]">
-                <Button size="lg" variant="destructive" onClick={confirmCancel}>
-                  Cancelar aula
-                </Button>
-                <DrawerClose render={<Button size="lg" variant="outline" />}>Manter reserva</DrawerClose>
-              </DrawerFooter>
-            </>
-          )}
-        </DrawerContent>
-      </Drawer>
+      <CancelDrawer gymClass={toCancel} open={open} onOpenChange={setOpen} onConfirm={confirmCancel} />
     </Screen>
   )
 }

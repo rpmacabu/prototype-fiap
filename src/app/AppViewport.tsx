@@ -13,6 +13,7 @@ import { HomeScreen } from './screens/Home'
 import { SearchScreen } from './screens/Search'
 import { ClassDetailScreen } from './screens/ClassDetail'
 import { ConfirmedScreen } from './screens/Confirmed'
+import { WaitlistScreen } from './screens/Waitlist'
 import { AgendaScreen } from './screens/Agenda'
 import { ProfileScreen } from './screens/Profile'
 
@@ -106,6 +107,7 @@ export function AppViewport() {
               <Route path="/buscar" element={<SearchScreen />} />
               <Route path="/aula/:id" element={<ClassDetailScreen />} />
               <Route path="/reserva/:id" element={<ConfirmedScreen />} />
+              <Route path="/espera/:id" element={<WaitlistScreen />} />
               <Route path="/agenda" element={<AgendaScreen />} />
               <Route path="/perfil" element={<ProfileScreen />} />
               <Route path="*" element={<Navigate to="/" replace />} />

@@ -38,7 +38,7 @@ faz a tarefa sozinho, com o dedo simulado (`src/shell/autoplay/`), e o Pular nã
 
 ## Onde mexer
 
-- Telas: `src/app/screens/` (Início, Buscar, Detalhe + lotada, Reserva confirmada, Agenda + cancelar, Perfil).
+- Telas: `src/app/screens/` (Início, Buscar, Detalhe + lotada + remarcar/cancelar, Reserva confirmada, Lista de espera confirmada, Agenda + cancelar, Perfil).
 - Dados das aulas e tarefas do teste: `src/app/data.ts`. Estado (reservas, lista de espera): `src/app/store.ts`.
 - Moldura, aparelhos e teclado (copiados do demo-hub/app-vendas): `src/shell/DeviceFrame.tsx`, `src/core/device.tsx`,
   `src/app/system/`.

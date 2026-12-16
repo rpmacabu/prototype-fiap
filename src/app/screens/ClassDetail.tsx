@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
-import { showToast } from '../components/toast'
+import { CancelDrawer, useReschedule } from '../components/booking-actions'
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
 import { Activity01Icon, Alert02Icon, Clock01Icon, Location01Icon, UserGroupIcon } from '@hugeicons/core-free-icons'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -21,12 +21,17 @@ export function InfoRow({ icon, children }: { icon: IconSvgElement; children: Re
 
 export const when = (g: GymClass) => `${dayOf(g.day).label} · ${g.start} às ${g.end}`
 
-/** 03 Detalhe da aula e 03b (turma lotou, com lista de espera). */
+/**
+ * 03 Detalhe da aula e 03b (turma lotou, com lista de espera). Aula já reservada: Remarcar e Cancelar aqui também (no
+ * teste, quem abria a aula reservada procurava esses botões nela antes de ir para a agenda).
+ */
 export function ClassDetailScreen() {
   const { id } = useParams()
   const navigate = useNavigate()
   const state = useStore()
   const g = findClass(id)
+  const reschedule = useReschedule()
+  const [cancelOpen, setCancelOpen] = useState(false)
   if (!g) return <Navigate to="/buscar" replace />
 
   const left = spotsLeft(g, state)
@@ -40,12 +45,17 @@ export function ClassDetailScreen() {
     navigate(`/reserva/${g.id}`, { state: { replaced } })
   }
 
+  // Entrou na lista: abre a confirmação (posição na fila e o que vem depois), como a reserva.
   const joinWaitlist = () => {
     store.joinWaitlist(g.id)
-    showToast('Você entrou na lista de espera', {
-      id: 'lista',
-      action: { label: 'Desfazer', onClick: () => store.leaveWaitlist(g.id) },
-    })
+    navigate(`/espera/${g.id}`)
+  }
+
+  // Cancelou daqui: vai para a agenda, que mostra o aviso "Aula cancelada".
+  const confirmCancel = () => {
+    store.cancel(g.id)
+    setCancelOpen(false)
+    navigate('/agenda', { state: { transition: 'none', canceled: g.id } })
   }
 
   return (
@@ -99,16 +109,27 @@ export function ClassDetailScreen() {
         {mine ? (
           <>
             <p className="text-center text-sm text-muted-foreground">Você já reservou esta aula.</p>
-            <Button size="lg" onClick={() => navigate('/agenda', { state: { transition: 'none' } })}>
+            <div className="grid grid-cols-2 gap-3">
+              <Button size="lg" variant="outline" onClick={() => reschedule(g)}>
+                Remarcar
+              </Button>
+              <Button size="lg" variant="outline" onClick={() => setCancelOpen(true)}>
+                Cancelar
+              </Button>
+            </div>
+            <Button size="lg" variant="ghost" onClick={() => navigate('/agenda', { state: { transition: 'none' } })}>
               Ver minha agenda
             </Button>
           </>
         ) : full ? (
           <>
             {waiting ? (
-              <Button size="lg" variant="secondary" onClick={() => store.leaveWaitlist(g.id)}>
-                Sair da lista de espera
-              </Button>
+              <>
+                <p className="text-center text-sm text-muted-foreground">Você está na lista de espera ({(g.waitlist ?? 0) + 1}ª da fila).</p>
+                <Button size="lg" variant="secondary" onClick={() => store.leaveWaitlist(g.id)}>
+                  Sair da lista de espera
+                </Button>
+              </>
             ) : (
               <Button size="lg" onClick={joinWaitlist}>
                 Entrar na lista de espera
@@ -131,6 +152,8 @@ export function ClassDetailScreen() {
           </>
         )}
       </div>
+
+      <CancelDrawer gymClass={g} open={cancelOpen} onOpenChange={setCancelOpen} onConfirm={confirmCancel} />
     </Screen>
   )
 }
