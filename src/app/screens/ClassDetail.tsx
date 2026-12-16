@@ -40,9 +40,13 @@ export function ClassDetailScreen() {
   const waiting = state.waitlist.includes(g.id)
   const rescheduling = state.rescheduling ? findClass(state.rescheduling) : undefined
 
+  // Remarcando (tarefa 2), a troca não abre a Reserva confirmada: volta para a Próximas da agenda, com o aviso "Aula
+  // remarcada" (e o Desfazer) e a aula nova marcada no card. Exercício "Uma tela a menos": a agenda já está no caminho
+  // (é de lá que a pessoa remarca), então a tela de confirmação sai.
   const reserve = () => {
     const replaced = store.reserve(g.id)
-    navigate(`/reserva/${g.id}`, { state: { replaced } })
+    if (replaced) navigate('/agenda', { state: { rescheduled: { id: g.id, replaced } } })
+    else navigate(`/reserva/${g.id}`, { state: { replaced } })
   }
 
   // Entrou na lista: abre a confirmação (posição na fila e o que vem depois), como a reserva.

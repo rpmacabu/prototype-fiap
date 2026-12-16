@@ -33,12 +33,18 @@ ponto de partida da tarefa) e, no fim, em **Terminei** ou **Pular** (os dois ped
 tela do celular fica bloqueada. **Recomeçar** (no canto do card, e no fim do teste) zera tudo para o próximo
 participante.
 
+**Exercício "Uma tela a menos"** (tarefa 2, remarcar): trocar o horário no detalhe ("Trocar para este horário") não
+abre mais a Reserva confirmada; volta para a aba Próximas da agenda, de onde a pessoa saiu para remarcar, com o aviso
+"Aula remarcada" (com Desfazer) e o selo "Remarcada" no card. Antes: Início → Agenda → Buscar → Detalhe →
+Reserva confirmada (5 telas); agora: Início → Agenda → Buscar → Detalhe → de volta à Agenda (4 telas). Reservar uma aula
+nova continua abrindo a Reserva confirmada.
+
 **Auto mode** (para apresentar): **Shift+D** liga e desliga (ou `?demo=1` no endereço). Depois do Começar, o **Play**
 faz a tarefa sozinho, com o dedo simulado (`src/shell/autoplay/`), e o Pular não pede confirmação. Só no desktop.
 
 ## Onde mexer
 
-- Telas: `src/app/screens/` (Início, Buscar, Detalhe + lotada + remarcar/cancelar, Reserva confirmada, Lista de espera confirmada, Agenda + cancelar, Perfil).
+- Telas: `src/app/screens/` (Início, Buscar, Detalhe + lotada + remarcar/cancelar, Reserva confirmada, Lista de espera confirmada, Agenda + cancelar + aula remarcada, Perfil).
 - Dados das aulas e tarefas do teste: `src/app/data.ts`. Estado (reservas, lista de espera): `src/app/store.ts`.
 - Moldura, aparelhos e teclado (copiados do demo-hub/app-vendas): `src/shell/DeviceFrame.tsx`, `src/core/device.tsx`,
   `src/app/system/`.

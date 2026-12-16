@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { useLocation, useNavigate } from 'react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Calendar03Icon, CheckmarkCircle02Icon } from '@hugeicons/core-free-icons'
@@ -10,6 +11,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemMedia,
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { CancelDrawer, useReschedule } from '../components/booking-actions'
 import { TimeBox } from '../components/class-card'
+import { showToast } from '../components/toast'
 import { Header, Screen } from '../components/screen'
 import { byTime, dayOf, findClass, type GymClass } from '../data'
 import { myClasses, myWaitlist, store, useStore } from '../store'
@@ -29,7 +31,10 @@ const TABS = [
 /** Data do card na agenda: "Amanhã · sáb 12/12", "Seg 14/12". */
 const dayTitle = (g: GymClass) => dayOf(g.day).short
 
-/** 05 Minha agenda, 05b Confirmar cancelamento (bottom sheet) e 05c Aula cancelada. */
+/**
+ * 05 Minha agenda, 05b Confirmar cancelamento (bottom sheet) e 05c Aula cancelada. Também é o fim da remarcação: a
+ * troca feita no detalhe volta para cá, com o aviso "Aula remarcada" (com Desfazer) e o selo "Remarcada" no card.
+ */
 export function AgendaScreen() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -47,6 +52,24 @@ export function AgendaScreen() {
     () => findClass((location.state as { canceled?: string } | null)?.canceled) ?? null,
   )
   const reschedule = useReschedule()
+  // Remarcada no detalhe: chega aqui com a aula nova e a que ela trocou (o Desfazer devolve a antiga).
+  const [rescheduled] = useState(
+    () => (location.state as { rescheduled?: { id: string; replaced: string } } | null)?.rescheduled ?? null,
+  )
+
+  // O aviso com Desfazer aparece ao chegar e some ao sair da agenda (id fixo: o StrictMode roda o efeito duas vezes).
+  useEffect(() => {
+    const g = findClass(rescheduled?.id)
+    if (!rescheduled || !g) return
+    showToast('Aula remarcada', {
+      id: 'remarcada',
+      duration: 6000,
+      action: { label: 'Desfazer', onClick: () => store.undo(rescheduled.id, rescheduled.replaced) },
+    })
+    return () => {
+      toast.dismiss('remarcada')
+    }
+  }, [rescheduled])
 
   const askCancel = (g: GymClass) => {
     setToCancel(g)
@@ -123,7 +146,7 @@ export function AgendaScreen() {
                     </ItemDescription>
                   </ItemContent>
                   <ItemActions>
-                    <Badge variant="secondary">Reservada</Badge>
+                    {g.id === rescheduled?.id ? <Badge>Remarcada</Badge> : <Badge variant="secondary">Reservada</Badge>}
                   </ItemActions>
                   <ItemFooter>
                     <ItemActions className="grid w-full grid-cols-2">

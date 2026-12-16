@@ -37,7 +37,7 @@ export const SCRIPTS: Record<TaskId, () => Promise<void>> = {
     await tapEl(text('Reservar aula'), 'o botão Reservar aula')
     await settle()
   },
-  // Agenda → Remarcar no yoga das 19:30 → 18:30 → Trocar para este horário.
+  // Agenda → Remarcar no yoga das 19:30 → 18:30 → Trocar para este horário (volta para a agenda, com o aviso).
   async trocar() {
     await openTab('Agenda')
     await tapEl(inCard(['Yoga Flow', '19:30'], 'Remarcar'), 'o Remarcar do yoga das 19:30')
